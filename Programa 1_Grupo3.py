@@ -2,14 +2,15 @@
 
 Propósito: capturar datos, mostrar Resultado, Procedimiento y Verificación de cada sección (sistemas,
 combinaciones, Ax = b, propiedades de Ax, operaciones matriciales, determinantes e inversas, factorización LU,
-independencia lineal, métodos numéricos y métodos iterativos de Jacobi y Gauss-Seidel), mostrar en cada resultado un render
-animado y encadenar resultados entre secciones. Todo el cálculo vive en modulos/.
-Unidad: Álgebra Lineal (MTM0120), Programa 8: métodos iterativos de Jacobi y Gauss-Seidel, renders integrados.
+independencia lineal, métodos numéricos, métodos iterativos de Jacobi y Gauss-Seidel y Newton-Raphson), mostrar en cada
+resultado un render animado y encadenar resultados entre secciones. Todo el cálculo vive en modulos/.
+Unidad: Álgebra Lineal (MTM0120), Programa 9: método abierto de Newton-Raphson (integrado en Métodos Numéricos).
 Autores (Grupo 3, UAM): Andrés Eduardo Mejía Castro, José Andrés Zepeda Grijalba,
 Eddy Alfonso Almendárez Ruiz y Brandon Javier Rocha Varela.
 Notas: la paleta usa el turquesa institucional de la UAM con tuplas (modo claro, modo oscuro); si
 CustomTkinter no está instalado, las clases heredan de object para que el módulo se pueda importar igual.
-No usa NumPy, SciPy ni el módulo math: la eliminación por filas está implementada con Fraction.
+No usa NumPy, SciPy ni el módulo math: la eliminación por filas está implementada con Fraction. Solo el módulo de
+Newton-Raphson (Programa 9) usa SymPy, NumPy, Pandas y Matplotlib, como lo autoriza su guía.
 """
 
 import os
@@ -29,6 +30,7 @@ from modulos import modulo_numericos as numericos
 from modulos.graficos import mezclar_colores
 from teoremas.teoremas_lu import LOGO_LU, TEOREMAS_LU
 from teoremas.teoremas_iterativos import LOGO_ITERATIVOS, TEOREMAS_ITERATIVOS
+from teoremas.teoremas_newton import LOGO_NEWTON, TEOREMAS_NEWTON
 from teoremas.teoremas_numericos import LOGO_NUMERICOS, TEOREMAS_NUMERICOS
 
 try:
@@ -6447,14 +6449,235 @@ class OpcionErrores(OpcionNumerica):
                     f"Se obtuvo dividiendo entre 2 durante {len(informe['pasos_epsilon']) - 1} pasos."], "primario")]
 
 
+def cargar_newton():
+    """Importa el módulo de Newton-Raphson, que necesita SymPy, NumPy, Pandas y Matplotlib.
+
+    Salida: el módulo; lanza ValueError con la librería que falta.
+    """
+    try:
+        from modulos import modulo_newton
+    except ModuleNotFoundError as error:
+        raise ValueError(f"Falta la librería «{error.name}»: instala requirements.txt (pip install -r requirements.txt).") from None
+    return modulo_newton
+
+
+class OpcionNewton(OpcionNumerica):
+    """Opción 5: método abierto de Newton-Raphson con derivada de SymPy, tabla de Pandas y gráfica de Matplotlib."""
+
+    nombre = "5. Newton-Raphson"
+    titulo_datos = "Método de Newton-Raphson"
+    EJEMPLOS = {
+        "Caso 1. Convergencia: x³ − x − 2, x₀ = 1": {"funcion": "x^3 - x - 2", "x0": "1", "tol": "0.0001", "iter": "50"},
+        "Caso 2. Derivada nula: x³ − 3x + 1, x₀ = 1": {"funcion": "x^3 - 3x + 1", "x0": "1", "tol": "0.0001", "iter": "50"},
+        "Caso 3. No converge (ciclo): x³ − 2x + 2, x₀ = 0": {"funcion": "x^3 - 2x + 2", "x0": "0", "tol": "0.0001", "iter": "20"},
+        "cos(x) − x, x₀ = 1": {"funcion": "cos(x) - x", "x0": "1", "tol": "0.0001", "iter": "50"},
+        "eˣ − 3x, x₀ = 0": {"funcion": "e^x - 3x", "x0": "0", "tol": "0.0001", "iter": "50"},
+        "Derivada casi nula: x² − 4, x₀ = 10⁻¹²": {"funcion": "x^2 - 4", "x0": "1e-12", "tol": "0.0001", "iter": "50"},
+        "Diverge: arctan(x), x₀ = 1.5": {"funcion": "atan(x)", "x0": "1.5", "tol": "0.0001", "iter": "50"},
+        "No definida: ln(x), x₀ = −1": {"funcion": "ln(x)", "x0": "-1", "tol": "0.0001", "iter": "50"},
+    }
+
+    def construir_datos(self, parent):
+        """Crea las casillas de f(x), x₀, tolerancia y máximo de iteraciones.
+
+        Entrada: contenedor. Salida: None.
+        """
+        self.campo("funcion", "Función f(x) (x^3 - x - 2, cos(x) - x, e^x - 3x…)", "x^3 - x - 2")
+        self.campo("x0", "Valor inicial x₀ (admite pi/2, sqrt(2)…)", "1")
+        self.campo("tol", "Tolerancia εs en % (predeterminada 0.0001)", "0.0001")
+        self.campo("iter", "Máximo de iteraciones (predeterminado 50, hasta 500)", "50")
+        etiqueta(parent, "Se detiene si εa ≤ εs, si |f'(xᵢ)| < 10⁻¹⁰, si aparecen valores no finitos o al llegar al máximo.",
+                 FUENTE_PEQUENA, "texto_3", ajustar=30).pack(anchor="w", padx=8, pady=(0, 8))
+
+    def construir_visual(self, parent):
+        """Crea los controles por iteración y el lienzo de Matplotlib.
+
+        Entrada: contenedor. Salida: None.
+        """
+        self.paso, self._tarea = None, None
+        self.figura, self.lienzo_mpl = None, None
+        barra = ctk.CTkFrame(parent, fg_color="transparent")
+        barra.pack(fill="x", padx=6, pady=(4, 6))
+        self.boton_anterior = boton_secundario(barra, "◀", lambda: self._mover(-1), width=42, height=32)
+        self.boton_anterior.pack(side="left")
+        self.boton_reproducir = boton_secundario(barra, "▶ Reproducir", self._reproducir, width=120, height=32)
+        self.boton_reproducir.pack(side="left", padx=6)
+        self.boton_siguiente = boton_secundario(barra, "▶", lambda: self._mover(1), width=42, height=32)
+        self.boton_siguiente.pack(side="left")
+        boton_secundario(barra, "Todas", lambda: self._ir_a(None), width=70, height=32).pack(side="left", padx=6)
+        self.rotulo_paso = etiqueta(barra, "", FUENTE_PEQUENA_NEGRITA, "texto_3")
+        self.rotulo_paso.pack(side="left", padx=8)
+        boton_secundario(barra, "Guardar PNG", self._guardar_png, width=110, height=32).pack(side="right")
+        try:
+            from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+            from matplotlib.figure import Figure
+        except ImportError:
+            etiqueta(parent, "Falta Matplotlib: instala requirements.txt para ver la gráfica.", FUENTE_NORMAL, "advertencia").pack(pady=40)
+            return
+        self.figura = Figure(figsize=(7, 5.4), dpi=96)
+        self.lienzo_mpl = FigureCanvasTkAgg(self.figura, master=parent)
+        self.lienzo_mpl.get_tk_widget().pack(fill="both", expand=True, padx=6, pady=(0, 6))
+        self._dibujar()
+
+    def _oscuro(self):
+        """Indica si la interfaz está en modo oscuro.
+
+        Salida: True o False.
+        """
+        return ctk.get_appearance_mode().lower() == "dark"
+
+    def _dibujar(self):
+        """Redibuja la gráfica hasta la iteración actual, o un mensaje si todavía no hay resultado."""
+        if self.figura is None:
+            return
+        if self.informe is None:
+            fondo, texto = ("#0F2F31", "#7FB8B7") if self._oscuro() else ("#FFFFFF", "#4FC2C7")
+            self.figura.clear()
+            self.figura.set_facecolor(fondo)
+            self.figura.text(0.5, 0.5, "Escribe f(x) y x₀ y presiona «Calcular y graficar».", ha="center", va="center", color=texto, fontsize=12)
+            self.rotulo_paso.configure(text="")
+        else:
+            cargar_newton().graficar_newton(self.informe, self.figura, self.paso, self._oscuro())
+            total = len(self.informe["filas"])
+            self.rotulo_paso.configure(text=f"Tangentes 1 a {min(self.paso or total, total)} de {total}" if total else "")
+        self.lienzo_mpl.draw_idle()
+
+    def _ir_a(self, paso):
+        """Muestra las tangentes hasta una iteración (None = todas) y detiene la reproducción.
+
+        Entrada: número de tangentes a mostrar o None. Salida: None.
+        """
+        self._detener()
+        self.paso = paso
+        self._dibujar()
+
+    def _mover(self, delta):
+        """Avanza o retrocede una iteración en la gráfica.
+
+        Entrada: +1 o −1. Salida: None.
+        """
+        if self.informe is None or not self.informe["filas"]:
+            return
+        total = len(self.informe["filas"])
+        actual = total if self.paso is None else self.paso
+        self._ir_a(max(1, min(total, actual + delta)))
+
+    def _reproducir(self):
+        """Muestra las tangentes una por una, como animación de la convergencia."""
+        if self.informe is None or not self.informe["filas"]:
+            return
+        self._detener()
+        self.paso = 0
+        self._siguiente_cuadro()
+
+    def _siguiente_cuadro(self):
+        """Dibuja la siguiente tangente y programa la que sigue hasta mostrarlas todas."""
+        total = len(self.informe["filas"])
+        self.paso = min(total, (self.paso or 0) + 1)
+        self._dibujar()
+        if self.paso < total:
+            self._tarea = self.pagina.after(750, self._siguiente_cuadro)
+        else:
+            self._tarea = None
+
+    def _detener(self):
+        """Cancela la reproducción automática si está en curso."""
+        if self._tarea is not None:
+            self.pagina.after_cancel(self._tarea)
+            self._tarea = None
+
+    def _guardar_png(self):
+        """Guarda la gráfica actual como imagen PNG."""
+        if self.figura is None or self.informe is None:
+            self.pagina.app.notificar("Primero calcula para tener una gráfica que guardar.", "aviso")
+            return
+        ruta = filedialog.asksaveasfilename(defaultextension=".png", initialfile="newton_raphson.png", filetypes=[("Imagen PNG", "*.png")])
+        if ruta:
+            self.figura.savefig(ruta, dpi=150, facecolor=self.figura.get_facecolor())
+            self.pagina.app.notificar(f"Gráfica guardada en {os.path.basename(ruta)}", "exito")
+
+    def _guardar_csv(self):
+        """Guarda la tabla de iteraciones (DataFrame de Pandas) como archivo CSV."""
+        if self.informe is None:
+            return
+        ruta = filedialog.asksaveasfilename(defaultextension=".csv", initialfile="newton_raphson.csv", filetypes=[("CSV", "*.csv")])
+        if ruta:
+            cargar_newton().tabla_iteraciones(self.informe).to_csv(ruta, index=False)
+            self.pagina.app.notificar(f"Tabla guardada en {os.path.basename(ruta)}", "exito")
+
+    def calcular(self):
+        """Lee los datos y aplica Newton-Raphson.
+
+        Salida: informe; lanza ValueError si los datos no son válidos.
+        """
+        newton = cargar_newton()
+        try:
+            return newton.newton_raphson(self.valor("funcion"), self.valor("x0"), self.valor("tol"), self.valor("iter"))
+        except (TypeError, AttributeError, RecursionError, OverflowError) as error:
+            raise ValueError(f"No se pudo aplicar el método con estos datos: {error}") from None
+
+    def mostrar_visual(self, informe):
+        """Reinicia la gráfica con el informe nuevo y reproduce las tangentes una por una.
+
+        Entrada: informe. Salida: None.
+        """
+        self._detener()
+        self.paso = None
+        self._dibujar()
+        if informe["filas"] and len(informe["filas"]) <= 30:
+            self.pagina.after(250, self._reproducir)
+
+    def constructores_resultado(self, informe):
+        """Prepara el estado, los indicadores, f y f', las advertencias, la tabla y la exportación.
+
+        Entrada: informe. Salida: lista de constructores.
+        """
+        newton = cargar_newton()
+        if informe["definido"]:
+            color, icono = (PALETA["exito"], "✓") if informe["verificacion"]["correcto"] else (PALETA["advertencia"], "!")
+        else:
+            color, icono = (PALETA["error"], "✕") if informe["estado"] == "no_finito" else (PALETA["advertencia"], "!")
+        valor = f"x ≈ {newton.formatear(informe['aproximacion'])}" if informe["definido"] else f"Último valor: {newton.formatear(informe['ultimo_valor'])}"
+        datos = [f"f(x) = {informe['funcion_texto']}", f"f'(x) = {informe['derivada_texto']}   (derivada analítica con SymPy)",
+                 f"x₀ = {newton.formatear(informe['x0'])}   ·   εs = {newton.formatear(informe['tolerancia'])} %   ·   máximo = {informe['max_iteraciones']} iteraciones",
+                 newton.criterio_de_parada(informe["tolerancia"], informe["max_iteraciones"])]
+        resumen = [f"Estado: {informe['estado_texto']}", valor, f"Iteraciones realizadas: {informe['n']}",
+                   f"Error alcanzado: {newton.texto_error(informe['error_final'], informe['tipo_error_final'])}",
+                   f"Residuo |f(x)| = {newton.formatear(informe['residuo'], 4)}"]
+        encabezados, filas = newton.tabla_formateada(informe, 10)
+        lista = [lambda p: tarjeta_estado(p, informe["titulo"], informe["conclusion"], color, icono),
+                 lambda p: fila_indicadores(p, [(informe["n"], "Iteraciones realizadas"),
+                                                (newton.formatear(informe["error_final"], 3), "Error aprox. alcanzado" + (" (%)" if informe["tipo_error_final"] == "relativo" else "")),
+                                                (newton.formatear(informe["residuo"], 3), "Residuo |f(x)|")]),
+                 lambda p: tarjeta_mensajes(p, "Función, derivada y criterio de parada", datos, "primario"),
+                 lambda p: tarjeta_mensajes(p, "Resumen del proceso", resumen, "exito" if informe["definido"] else "advertencia")]
+        if informe["advertencias"]:
+            lista.append(lambda p: tarjeta_mensajes(p, "Advertencias", informe["advertencias"], "advertencia"))
+        if filas:
+            lista.append(lambda p: tarjeta_lienzo(
+                p, "Tabla de iteraciones", "x₍ᵢ₊₁₎ = xᵢ − f(xᵢ)/f'(xᵢ); εa = |(x₍ᵢ₊₁₎ − xᵢ)/x₍ᵢ₊₁₎|·100 %.",
+                lambda ancho, _alto: (graficos.escena_tabla(encabezados, filas, ancho, [0.35, 1.35, 1.1, 1.0, 1.35, 1.15, 0.95], resaltar=len(filas) - 1),
+                                      graficos.alto_tabla(len(filas), con_titulo=False))))
+        lista.append(lambda p: tarjeta_encadenar(p, "Exportar", "La tabla se organiza con Pandas y la gráfica con Matplotlib.",
+                                                 [("Guardar tabla CSV", self._guardar_csv), ("Guardar gráfica PNG", self._guardar_png)]))
+        return lista
+
+    def texto_vacio(self):
+        """Indica qué hacer antes del primer cálculo.
+
+        Salida: cadena.
+        """
+        return "Escribe f(x), el valor inicial x₀, la tolerancia y el máximo de iteraciones."
+
+
 class PaginaNumericos(PaginaBase):
-    """Página «Métodos numéricos»: bisección, graficador, notación posicional y errores, con animaciones."""
+    """Página «Métodos numéricos»: bisección, graficador, notación posicional, errores y Newton-Raphson."""
 
     titulo = "Métodos Numéricos"
-    subtitulo = "Bisección, graficador, notación posicional en base 10 y base 2, y errores numéricos"
-    OPCIONES = (OpcionBiseccion, OpcionGraficador, OpcionPosicional, OpcionErrores)
+    subtitulo = "Bisección, graficador, notación posicional en base 10 y base 2, errores numéricos y Newton-Raphson"
+    OPCIONES = (OpcionBiseccion, OpcionGraficador, OpcionPosicional, OpcionErrores, OpcionNewton)
     TEXTO_BOTON = {"1. Bisección": "Calcular y animar", "2. Graficador": "Graficar", "3. Notación posicional": "Convertir y animar",
-                   "4. Errores numéricos": "Calcular y animar"}
+                   "4. Errores numéricos": "Calcular y animar", "5. Newton-Raphson": "Calcular y graficar"}
 
     def __init__(self, parent, app):
         """Crea el selector de opciones, los datos y las cuatro pestañas.
@@ -6576,7 +6799,15 @@ class PaginaNumericos(PaginaBase):
             self.app.notificar(informe["conclusion"], "error")
 
     def mostrar_teoremas(self):
-        """Muestra el logotipo y los teoremas clave del módulo en la pestaña Resultado."""
+        """Muestra el logotipo y los teoremas clave del módulo (o de Newton-Raphson) en la pestaña Resultado."""
+        if isinstance(self.opcion, OpcionNewton):
+            self.area_resultado.llenar(
+                [lambda p: etiqueta(p, LOGO_NEWTON.strip("\n"), (FAMILIA_MONO, 11), "primario", justify="left").pack(anchor="w", padx=4, pady=(0, 8)),
+                 lambda p: tarjeta_estado(p, "0. Ver Teoremas Clave del Módulo", "Newton-Raphson: tangentes, convergencia, error y fallos.",
+                                          PALETA["primario"], "0")]
+                + [lambda p, n=n, t=t, d=d: tarjeta_numerada(p, n, t, d) for n, (t, d) in enumerate(TEOREMAS_NEWTON, 1)], retardo=40)
+            self.pestanas.set("Resultado")
+            return
         self.area_resultado.llenar(
             [lambda p: etiqueta(p, LOGO_NUMERICOS.strip("\n"), (FAMILIA_MONO, 11), "primario", justify="left").pack(anchor="w", padx=4, pady=(0, 8)),
              lambda p: tarjeta_estado(p, "0. Ver Teoremas Clave del Módulo", "Métodos numéricos: bisección, gráficas, notación posicional y errores.",

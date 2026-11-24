@@ -7,12 +7,27 @@
     <option name="selectedModelId" value="auto" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b063673a-242a-44d1-834c-a3b57751a65a" name="Changes" comment="tarea 7">
+    <list default="true" id="b063673a-242a-44d1-834c-a3b57751a65a" name="Changes" comment="tarea 8">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Programa 1_Grupo3.py" beforeDir="false" afterPath="$PROJECT_DIR$/Programa 1_Grupo3.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/01_determinante_resultado.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/02_determinante_procedimiento.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/03_determinante_producto_diagonal.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/04_inversa_resultado.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/05_matriz_aumentada_inicial_AI.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/05b_matriz_aumentada_AI_completa.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/06_estado_intermedio_1_F5+F2.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/07_estado_intermedio_2_medio_F4.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/08_estado_final_I_Ainv.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/09_separar_I_y_Ainv.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/10_verificacion_AAinv_igual_I.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/11_operaciones_AB_resultado_identidad.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/12_operaciones_AB_calculo_por_filas.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/capturas_examen_II/13_operaciones_AB_fila_1_del_producto.png" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modulos/graficos.py" beforeDir="false" afterPath="$PROJECT_DIR$/modulos/graficos.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test_tarea7.py" beforeDir="false" afterPath="$PROJECT_DIR$/test_tarea7.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test_tarea6.py" beforeDir="false" afterPath="$PROJECT_DIR$/test_tarea6.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -180,7 +195,8 @@
     <MESSAGE value="cambios v3" />
     <MESSAGE value="S9" />
     <MESSAGE value="tarea 7" />
-    <option name="LAST_COMMIT_MESSAGE" value="tarea 7" />
+    <MESSAGE value="tarea 8" />
+    <option name="LAST_COMMIT_MESSAGE" value="tarea 8" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

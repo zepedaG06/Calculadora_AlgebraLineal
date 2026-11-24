@@ -66,8 +66,10 @@ def retorna_valor(funcion):
 class ReglasTecnicas(unittest.TestCase):
     """Reglas técnicas: librerías, funciones puras, documentación y código comentado."""
     def test_sin_numpy_scipy_ni_math(self):
-        """Comprueba que ningún archivo importa NumPy, SciPy ni math."""
+        """Comprueba que ningún archivo importa NumPy, SciPy ni math (salvo Newton-Raphson, que la guía 9 autoriza)."""
         for ruta in ARCHIVOS:
+            if ruta.name == "modulo_newton.py":
+                continue
             for nodo in ast.walk(ast.parse(ruta.read_text(encoding="utf-8"))):
                 if isinstance(nodo, ast.Import):
                     nombres = [alias.name for alias in nodo.names]

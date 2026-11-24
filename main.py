@@ -1,9 +1,9 @@
 """Punto de entrada y menú principal de la Calculadora de Álgebra Lineal.
 
 Propósito: abrir la interfaz gráfica o, con --consola, el menú de texto que incluye «Factorización LU y
-solución Ax = b», el verificador de propiedades, la independencia lineal, los métodos numéricos y los métodos
-iterativos de Jacobi y Gauss-Seidel. Solo aquí se usan input()/print().
-Unidad: Álgebra Lineal (MTM0120), Programa 8: métodos iterativos de Jacobi y Gauss-Seidel.
+solución Ax = b», el verificador de propiedades, la independencia lineal, los métodos numéricos, los métodos
+iterativos de Jacobi y Gauss-Seidel y el método de Newton-Raphson. Solo aquí se usan input()/print().
+Unidad: Álgebra Lineal (MTM0120), Programa 9: método abierto de Newton-Raphson.
 Autores (Grupo 3, UAM): Andrés Eduardo Mejía Castro, José Andrés Zepeda Grijalba,
 Eddy Alfonso Almendárez Ruiz y Brandon Javier Rocha Varela.
 """
@@ -18,6 +18,7 @@ from modulos.modulo_numericos import (FuncionReal, biseccion, formatear_informe,
                                       informe_graficador, informe_posicional, leer_real, tabla_biseccion)
 from teoremas.teoremas_iterativos import LOGO_ITERATIVOS, texto_teoremas_iterativos
 from teoremas.teoremas_lu import LOGO_LU, texto_teoremas_lu
+from teoremas.teoremas_newton import LOGO_NEWTON, texto_teoremas_newton
 from teoremas.teoremas_numericos import LOGO_NUMERICOS, texto_teoremas_numericos
 
 OPCIONES_MENU_PRINCIPAL = (
@@ -27,6 +28,7 @@ OPCIONES_MENU_PRINCIPAL = (
     ("4", "Independencia lineal"),
     ("5", "Métodos numéricos"),
     ("6", "Métodos iterativos: Jacobi y Gauss-Seidel"),
+    ("7", "Método de Newton-Raphson"),
     ("S", "Salir"),
 )
 OPCIONES_MENU_LU = (
@@ -336,6 +338,96 @@ def menu_iterativos(entrada=input, salida=print):
             salida(f"  Opción no válida: elige 1 a {len(casos) + 1}, 0 o V.")
 
 
+def cargar_newton(salida=print):
+    """Importa el módulo de Newton-Raphson, que necesita SymPy, NumPy, Pandas y Matplotlib.
+
+    Entrada: función de salida. Salida: el módulo, o None si falta alguna librería (se explica cómo instalarla).
+    """
+    try:
+        from modulos import modulo_newton
+    except ModuleNotFoundError as error:
+        salida(f"  Falta la librería «{error.name}»: instala requirements.txt (pip install -r requirements.txt).")
+        return None
+    return modulo_newton
+
+
+def mostrar_grafica_newton(informe, newton, salida=print):
+    """Abre la gráfica de f(x), las aproximaciones y las tangentes en una ventana de Matplotlib.
+
+    Entrada: informe, módulo de Newton-Raphson y función de salida. Salida: None.
+    """
+    try:
+        import matplotlib.pyplot as plt
+        figura = plt.figure(figsize=(9, 7))
+        newton.graficar_newton(informe, figura, oscuro=False)
+        plt.show()
+    except (ImportError, RuntimeError, ValueError) as error:
+        salida(f"  No se pudo mostrar la gráfica: {error}")
+
+
+def ejecutar_newton(entrada=input, salida=print, caso=None):
+    """Pide f(x), x₀, la tolerancia y el máximo de iteraciones (o usa un caso de prueba) y aplica Newton-Raphson.
+
+    Entrada: funciones de entrada/salida y caso de prueba opcional. Salida: el informe (None si faltan librerías).
+    """
+    newton = cargar_newton(salida)
+    if newton is None:
+        return None
+    if caso is None:
+        salida("Escribe f(x) usando x como variable (ejemplos: x^3 - x - 2, cos(x) - x, e^x - 3x, ln(x) - 1).")
+        funcion = leer_validado("f(x) = ", newton.interpretar_funcion, entrada, salida)
+        salida(f"  f'(x) = {newton.texto_funcion(newton.derivar(funcion))}  (derivada analítica con SymPy)")
+        x0 = leer_validado("Valor inicial x₀ = ", lambda texto: newton.leer_real(texto, "El valor inicial x₀"), entrada, salida)
+        tolerancia = leer_validado(f"Tolerancia εs en % [predeterminada {newton.TOLERANCIA_PREDETERMINADA}]: ",
+                                   lambda texto: newton.validar_parametros(texto, 1)[0], entrada, salida,
+                                   str(newton.TOLERANCIA_PREDETERMINADA))
+        maximo = leer_validado(f"Máximo de iteraciones [predeterminado {newton.MAX_ITERACIONES_PREDETERMINADO}]: ",
+                               lambda texto: newton.validar_parametros(1, texto)[1], entrada, salida,
+                               str(newton.MAX_ITERACIONES_PREDETERMINADO))
+    else:
+        funcion, x0, tolerancia, maximo = caso["funcion"], caso["x0"], caso["tolerancia"], caso["max_iteraciones"]
+    informe = newton.newton_raphson(funcion, x0, tolerancia, maximo)
+    salida("")
+    for linea in newton.formatear_newton(informe):
+        salida(linea)
+    if entrada("¿Mostrar la gráfica de f(x) y las tangentes? (S/N) [S]: ").strip().upper() != "N":
+        mostrar_grafica_newton(informe, newton, salida)
+    return informe
+
+
+def menu_newton(entrada=input, salida=print):
+    """Muestra el logotipo, la opción de datos propios y los tres casos de prueba hasta que el usuario elige volver.
+
+    Entrada: funciones de entrada/salida. Salida: None.
+    """
+    newton = cargar_newton(salida)
+    if newton is None:
+        return
+    casos = list(newton.CASOS_DE_PRUEBA.items())
+    while True:
+        salida(LOGO_NEWTON)
+        salida("MÉTODO DE NEWTON-RAPHSON")
+        salida("  1. Ingresar f(x), x₀, tolerancia y máximo de iteraciones")
+        for k, (nombre, _caso) in enumerate(casos, start=2):
+            salida(f"  {k}. {nombre}")
+        salida("  0. Ver Teoremas Clave del Módulo")
+        salida("  V. Volver al menú principal")
+        opcion = entrada("Elige una opción: ").strip().upper()
+        if opcion == "1":
+            ejecutar_newton(entrada, salida)
+        elif opcion.isdigit() and 2 <= int(opcion) < len(casos) + 2:
+            nombre, caso = casos[int(opcion) - 2]
+            salida(f"\n{nombre}\n{caso['objetivo']}")
+            ejecutar_newton(entrada, salida, caso)
+        elif opcion == "0":
+            salida("\n0. Ver Teoremas Clave del Módulo\n")
+            salida(texto_teoremas_newton())
+        elif opcion == "V":
+            return
+        else:
+            salida(f"  Opción no válida: elige 1 a {len(casos) + 1}, 0 o V.")
+
+
 def menu_principal(entrada=input, salida=print):
     """Muestra el menú principal de consola y ejecuta cada opción hasta que el usuario sale.
 
@@ -363,10 +455,12 @@ def menu_principal(entrada=input, salida=print):
             menu_metodos_numericos(entrada, salida)
         elif opcion == "6":
             menu_iterativos(entrada, salida)
+        elif opcion == "7":
+            menu_newton(entrada, salida)
         elif opcion == "S":
             return
         else:
-            salida("  Opción no válida: elige 1, 2, 3, 4, 5, 6 o S.")
+            salida("  Opción no válida: elige 1, 2, 3, 4, 5, 6, 7 o S.")
 
 
 def main(argumentos=None):

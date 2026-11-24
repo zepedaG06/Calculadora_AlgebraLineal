@@ -1,2 +1,6 @@
 customtkinter==6.0.0
 pillow
+sympy
+numpy
+pandas
+matplotlib

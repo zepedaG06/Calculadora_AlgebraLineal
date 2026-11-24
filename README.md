@@ -1,6 +1,6 @@
-# Calculadora de Álgebra Lineal (Programas 1 a 8)
+# Calculadora de Álgebra Lineal (Programas 1 a 9)
 
-Proyecto universitario del Grupo 3 (Universidad Americana, Álgebra Lineal MTM0120) para resolver problemas de álgebra lineal con aritmética exacta. El Programa 6 agrega la **factorización LU y la solución de Ax = b** (`modulos/modulo_lu.py`) y las mejoras obligatorias de las Tareas 4 y 5. El Programa 7 agrega el módulo de **Métodos Numéricos** (`modulos/modulo_numericos.py`): bisección, graficador de funciones, notación posicional en base 10 y base 2 y errores numéricos, más una sección de **renders y animaciones** (`modulos/graficos.py`). El Programa 8 agrega los **métodos iterativos de Jacobi y Gauss-Seidel** (`modulos/modulo_iterativos.py`) e integra un render animado en el resultado de cada sección.
+Proyecto universitario del Grupo 3 (Universidad Americana, Álgebra Lineal MTM0120) para resolver problemas de álgebra lineal con aritmética exacta. El Programa 6 agrega la **factorización LU y la solución de Ax = b** (`modulos/modulo_lu.py`) y las mejoras obligatorias de las Tareas 4 y 5. El Programa 7 agrega el módulo de **Métodos Numéricos** (`modulos/modulo_numericos.py`): bisección, graficador de funciones, notación posicional en base 10 y base 2 y errores numéricos, más una sección de **renders y animaciones** (`modulos/graficos.py`). El Programa 8 agrega los **métodos iterativos de Jacobi y Gauss-Seidel** (`modulos/modulo_iterativos.py`) e integra un render animado en el resultado de cada sección. El Programa 9 agrega el **método abierto de Newton-Raphson** (`modulos/modulo_newton.py`) como quinta opción de Métodos Numéricos y como opción 7 del menú de consola.
 
 ## Secciones
 
@@ -17,12 +17,15 @@ Proyecto universitario del Grupo 3 (Universidad Americana, Álgebra Lineal MTM01
   3. **Notación posicional en base 10 y base 2**: descompone el número en dígitos, pesos y contribuciones, lo convierte con divisiones y multiplicaciones sucesivas (detecta los desarrollos periódicos, como 0.1 = 0.0(0011)₂) y muestra sus bits en IEEE 754 de 32 y 64 bits con el error de representación exacto.
   4. **Errores numéricos**: errores absoluto, relativo y porcentual con fracciones exactas, cifras significativas garantizadas, redondeo frente a truncamiento, épsilon de la máquina (2⁻⁵²), acumulación del error, truncamiento de una serie y cancelación de cifras.
 - **Jacobi y Gauss-Seidel** (Programa 8): se escriben A (n × n), b, el vector inicial x⁽⁰⁾, la tolerancia ε y el máximo de iteraciones. Se validan las dimensiones y los datos, se revisa que la diagonal no tenga ceros y si es estrictamente dominante por filas (condición suficiente, no necesaria) y, si hace falta, se busca un reordenamiento de ecuaciones válido (sin forzarlo si no existe). Jacobi usa solo la iteración anterior; Gauss-Seidel usa de inmediato cada valor nuevo. Se detiene cuando ‖x⁽ᵏ⁾ − x⁽ᵏ⁻¹⁾‖∞ ≤ ε o al llegar al máximo, y advierte si el error crece o los valores dejan de ser finitos. Muestra la solución de cada método, sus tablas de iteraciones (k, xᵢ, error y residuo), el estado final, el residuo ‖Ax − b‖∞, la gráfica comparativa del error, las trayectorias de x⁽ᵏ⁾ (en 2D y 3D) y la comparación con la solución exacta de Gauss-Jordan. Incluye los tres casos de prueba de la guía: convergencia, reordenamiento por cero en la diagonal y no convergencia.
+- **Newton-Raphson** (Programa 9, en Métodos Numéricos → «5. Newton-Raphson»): se escriben f(x) (`x^3 - x - 2`, `cos(x) - x`, `e^x - 3x`), el valor inicial x₀, la tolerancia εs en % (predeterminada 0.0001 %) y el máximo de iteraciones (predeterminado 50). SymPy interpreta f y calcula la derivada analítica f'(x); NumPy evalúa f y f' en cada iteración xᵢ₊₁ = xᵢ − f(xᵢ)/f'(xᵢ). El error es εa = |(xᵢ₊₁ − xᵢ)/xᵢ₊₁|·100 % (si xᵢ₊₁ = 0 se usa el error absoluto |xᵢ₊₁ − xᵢ| frente a εs/100). Se detiene al cumplir la tolerancia, si |f'(xᵢ)| < 10⁻¹⁰ (derivada nula o casi nula), si algún valor deja de ser finito o al llegar al máximo, y siempre informa el residuo |f(x)|. Muestra la tabla por iteración (organizada con Pandas y exportable a CSV), el estado, la aproximación (como «raíz aproximada», nunca exacta), avisos de ciclos, divergencia o raíces múltiples, la gráfica de Matplotlib con f(x), el eje x y las rectas tangentes (se reproducen una por una) y la evolución del error, y una verificación independiente con SymPy a 30 cifras. Incluye los tres casos de la guía: convergencia (x³ − x − 2, x₀ = 1), derivada nula (x³ − 3x + 1, x₀ = 1) y no convergencia (x³ − 2x + 2, x₀ = 0).
 - **Renders animados en cada resultado**: al resolver, cada sección agrega su render con línea de tiempo, pausa y exportación a PNG. La Calculadora muestra las rectas o planos del sistema; Combinaciones y Ax = b, la combinación de vectores; Propiedades de Ax, Av como combinación de columnas; Independencia, los vectores y su relación de dependencia; Determinantes, cómo A deforma el plano o el espacio (|det| como área o volumen); LU, el mapa de calor de A, L y U; Operaciones matriciales, el mapa de calor de operandos y resultado. En 3D la cámara gira sola o se arrastra con el mouse.
 - **Método** y **Ayuda**: explicación del algoritmo con un ejemplo resuelto, atajos y conceptos clave.
 
 Cada sección permite cargar ejemplos, generar datos aleatorios y ver el procedimiento completo o paso a paso (con reproducción automática). La fila que cambia se resalta y el pivote aparece encerrado en cada matriz.
 
 ## Restricciones
+
+Los Programas 1 a 8 no usan las librerías de abajo. El Programa 9 (`modulos/modulo_newton.py`) usa SymPy, NumPy, Pandas y Matplotlib porque su guía lo exige; el método está programado por el equipo y no llama a `scipy.optimize.newton`. Si esas librerías no están instaladas, el resto de la calculadora funciona igual y la opción de Newton-Raphson explica qué instalar.
 
 No se usa:
 
@@ -47,7 +50,7 @@ macOS / Linux:
 python3 -m pip install -r requirements.txt
 ```
 
-Pillow se usa para mostrar el logo de la UAM y para exportar los renders a PNG. Si no está instalado, el programa funciona igual, pero sin logo y sin exportar imágenes.
+SymPy, NumPy, Pandas y Matplotlib solo se usan en Newton-Raphson. Pillow se usa para mostrar el logo de la UAM y para exportar los renders a PNG. Si no está instalado, el programa funciona igual, pero sin logo y sin exportar imágenes.
 
 ## Cómo ejecutar
 
@@ -63,7 +66,7 @@ python3 main.py
 python3 main.py --consola
 ```
 
-Opciones: 1. Abrir la interfaz gráfica · 2. **Factorización LU y solución Ax = b** · 3. Verificador de propiedades de matrices · 4. Independencia lineal · 5. **Métodos numéricos** · 6. **Jacobi y Gauss-Seidel** (datos propios o los casos de prueba) · S. Salir. La opción 2 muestra el logotipo ASCII del módulo y «0. Ver Teoremas Clave del Módulo»; pide m × n, las filas de A y el vector b, valida cada dato (si es inválido lo notifica y lo vuelve a pedir sin cerrarse) y despliega L, U, el mensaje de verificación, y, x y la comprobación final. Si CustomTkinter no está instalado, `main.py` abre este menú automáticamente. El archivo histórico `python3 "Programa 1_Grupo3.py" --consola` conserva el análisis de independencia lineal.
+Opciones: 1. Abrir la interfaz gráfica · 2. **Factorización LU y solución Ax = b** · 3. Verificador de propiedades de matrices · 4. Independencia lineal · 5. **Métodos numéricos** · 6. **Jacobi y Gauss-Seidel** (datos propios o los casos de prueba) · 7. **Método de Newton-Raphson** (datos propios o los tres casos de prueba, tabla, resultado y gráfica) · S. Salir. La opción 2 muestra el logotipo ASCII del módulo y «0. Ver Teoremas Clave del Módulo»; pide m × n, las filas de A y el vector b, valida cada dato (si es inválido lo notifica y lo vuelve a pedir sin cerrarse) y despliega L, U, el mensaje de verificación, y, x y la comprobación final. Si CustomTkinter no está instalado, `main.py` abre este menú automáticamente. El archivo histórico `python3 "Programa 1_Grupo3.py" --consola` conserva el análisis de independencia lineal.
 
 ## Cómo usar
 
@@ -77,7 +80,7 @@ Opciones: 1. Abrir la interfaz gráfica · 2. **Factorización LU y solución Ax
 python3 -m unittest discover -v
 ```
 
-`test_tarea8.py` comprueba los requisitos del Programa 8 (validaciones, diagonal, reordenamiento, reglas de Jacobi y Gauss-Seidel, criterio de parada, no convergencia, los tres casos de prueba, consola y renders en cada sección); `test_tarea7.py`, los del Programa 7 (funciones elementales propias, intérprete de funciones, bisección, graficador, notación posicional, errores, motor de renders, consola y GUI) y `test_tarea6.py` los del Programa 6 (reglas técnicas, mensajes exactos, reutilización, cobertura de propiedades, encadenamiento y consola) y `test_modulo_lu.py` la factorización con oráculos y datos alterados.
+`test_tarea9.py` comprueba los requisitos del Programa 9 (interpretación y validación de f, derivada con SymPy, fórmula, error relativo y absoluto, derivada nula, valores no finitos, máximo de iteraciones, residuo, tabla de Pandas, gráfica de Matplotlib, los tres casos de prueba, consola y GUI); `test_tarea8.py` comprueba los requisitos del Programa 8 (validaciones, diagonal, reordenamiento, reglas de Jacobi y Gauss-Seidel, criterio de parada, no convergencia, los tres casos de prueba, consola y renders en cada sección); `test_tarea7.py`, los del Programa 7 (funciones elementales propias, intérprete de funciones, bisección, graficador, notación posicional, errores, motor de renders, consola y GUI) y `test_tarea6.py` los del Programa 6 (reglas técnicas, mensajes exactos, reutilización, cobertura de propiedades, encadenamiento y consola) y `test_modulo_lu.py` la factorización con oráculos y datos alterados.
 
 En Windows usa `py` en lugar de `python3`.
 
