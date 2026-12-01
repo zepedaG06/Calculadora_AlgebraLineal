@@ -1,0 +1,86 @@
+
+=== CALCULADORA DE ÁLGEBRA LINEAL · GRUPO 3 · UAM ===
+  1. Abrir la interfaz gráfica
+  2. Factorización LU y solución Ax = b
+  3. Verificador de propiedades de matrices
+  4. Independencia lineal
+  5. Métodos numéricos
+  6. Métodos iterativos: Jacobi y Gauss-Seidel
+  7. Método de Newton-Raphson
+  S. Salir
+Elige una opción: 7
+
+  +---------------------------------------------------+
+  |   UAM - GRUPO 3 - NEWTON-RAPHSON                  |
+  |                                                   |
+  |   x(i+1) = x(i) - f(x(i)) / f'(x(i))              |
+  |   ea(%)  = | (x(i+1) - x(i)) / x(i+1) | * 100     |
+  |                                                   |
+  |   Parar si  ea <= es   o   i = maximo             |
+  +---------------------------------------------------+
+
+MÉTODO DE NEWTON-RAPHSON
+  1. Ingresar f(x), x₀, tolerancia y máximo de iteraciones
+  2. Caso 1. Convergencia: x³ − x − 2, x₀ = 1
+  3. Caso 2. Derivada nula: x³ − 3x + 1, x₀ = 1
+  4. Caso 3. No converge (ciclo): x³ − 2x + 2, x₀ = 0
+  0. Ver Teoremas Clave del Módulo
+  V. Volver al menú principal
+Elige una opción: 2
+
+Caso 1. Convergencia: x³ − x − 2, x₀ = 1
+Newton-Raphson converge rápidamente (convergencia cuadrática) a la raíz real cercana a 1.52.
+
+MÉTODO DE NEWTON-RAPHSON
+  f(x)  = x^3 - x - 2
+  f'(x) = 3*x^2 - 1  (derivada con SymPy)
+  x₀ = 1   ·   tolerancia εs = 0.0001 %   ·   máximo de iteraciones = 50
+  Criterio: Parar cuando εa = |(x₍ᵢ₊₁₎ − xᵢ)/x₍ᵢ₊₁₎|·100 ≤ εs = 0.0001 % (si x₍ᵢ₊₁₎ = 0: |x₍ᵢ₊₁₎ − xᵢ| ≤ εs/100), o al llegar a 50 iteraciones.
+
+TABLA DE ITERACIONES
+i          xᵢ       f(xᵢ)  f'(xᵢ)        xᵢ₊₁ Error aprox. |f(xᵢ₊₁)|
+0           1          −2       2           2         50 %         4
+1           2           4      11 1.636363636      22.22 %    0.7453
+2 1.636363636    0.745304 7.03306 1.530392052      6.924 %   0.05394
+3 1.530392052   0.0539389  6.0263 1.521441465     0.5883 % 0.0003671
+4 1.521441465 0.000367096 5.94435  1.52137971   0.004059 % 1.741e−08
+5  1.52137971 1.74069e−08 5.94379 1.521379707  1.925e−07 %         0
+
+RESULTADO
+  Estado: Convergencia alcanzada
+  Raíz aproximada: x ≈ 1.521379707
+  Iteraciones realizadas: 6
+  Error alcanzado: εa = 1.925e−07 %
+  Residuo |f(x)| = 0
+  Aproximación obtenida en 6 iteraciones con error aproximado εa = 1.925e−07 % y residuo |f(x)| = 0. Se cumplió el criterio de parada: εa = 1.925e−07 % ≤ εs = 0.0001 %.
+  Verificación independiente: superada.
+¿Mostrar la gráfica de f(x) y las tangentes? (S/N) [S]: N
+
+  +---------------------------------------------------+
+  |   UAM - GRUPO 3 - NEWTON-RAPHSON                  |
+  |                                                   |
+  |   x(i+1) = x(i) - f(x(i)) / f'(x(i))              |
+  |   ea(%)  = | (x(i+1) - x(i)) / x(i+1) | * 100     |
+  |                                                   |
+  |   Parar si  ea <= es   o   i = maximo             |
+  +---------------------------------------------------+
+
+MÉTODO DE NEWTON-RAPHSON
+  1. Ingresar f(x), x₀, tolerancia y máximo de iteraciones
+  2. Caso 1. Convergencia: x³ − x − 2, x₀ = 1
+  3. Caso 2. Derivada nula: x³ − 3x + 1, x₀ = 1
+  4. Caso 3. No converge (ciclo): x³ − 2x + 2, x₀ = 0
+  0. Ver Teoremas Clave del Módulo
+  V. Volver al menú principal
+Elige una opción: V
+
+=== CALCULADORA DE ÁLGEBRA LINEAL · GRUPO 3 · UAM ===
+  1. Abrir la interfaz gráfica
+  2. Factorización LU y solución Ax = b
+  3. Verificador de propiedades de matrices
+  4. Independencia lineal
+  5. Métodos numéricos
+  6. Métodos iterativos: Jacobi y Gauss-Seidel
+  7. Método de Newton-Raphson
+  S. Salir
+Elige una opción: S
